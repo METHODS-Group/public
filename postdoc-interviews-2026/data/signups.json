@@ -36,6 +36,15 @@
       "issue": 46,
       "created_at": "2026-11-28T00:27:46Z",
       "updated_at": "2026-11-28T00:42:43Z"
+    },
+    {
+      "slot": "iv-dec16-2",
+      "name": "Gonzalo A. Benavides",
+      "login": "gobenavides",
+      "title": "A priori error analysis for the Shliomis ferrofluid model without magnetic regularization",
+      "description": "Ferrofluids are colloidal liquids consisting of a carrier fluid (such as water) in which nanoscale ferromagnetic or ferrimagnetic particles are suspended. They behave as standard liquids in the absence of magnetic stimuli, while their particles become strongly magnetized by applied magnetic fields. In this talk, we present a new family of conforming, energy-stable spatial semidiscretizations for the Shliomis ferrofluids. Unlike many existing numerical analyses, we treat the system without introducing magnetic diffusion. The limited spatial control supplied by the energy law complicates the treatment of magnetic nonlinearities in the error analysis. The error analysis combines consistent stabilization of the Maxwell constraint with a cancellation arising from exact incompressibility and the pointwise symmetry of the Hessian of the magnetic potential. We establish a priori error estimates for sufficiently regular exact solutions under explicit approximation and projection-stability assumptions.",
+      "issue": 48,
+      "created_at": "2026-11-28T21:20:32Z"
     }
   ]
 }
