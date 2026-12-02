@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "semester": {
     "name": "Fall 2026",
     "when": "Wednesdays, 1:00–3:00 pm ET",
@@ -9,11 +9,11 @@
   },
   "sync": {
     "channel": "C083Q60ESNS",
-    "channel_last_ts": "1796053888.820649",
+    "channel_last_ts": "1796171239.227719",
     "sheet_id": "1jcNUKmm2uvCUYQMNY8rUwx8yA91LiCYYOIfEvkDuJIQ",
     "sheet_tab": "Fall 2026",
     "precedence": "channel",
-    "last_run": "2026-12-01"
+    "last_run": "2026-12-02"
   },
   "talks": [
     {
@@ -613,17 +613,23 @@
     {
       "date": "2026-12-02",
       "presenter": "Anton Malandii",
-      "title": "",
-      "abstract": "",
+      "title": "Stochastic Block Bregman Proximal Methods for CVaR Optimization",
+      "abstract": "We present a method for solving conditional value-at-risk (CVaR) optimization problems using the dual representation of CVaR as the worst-case expectation over a risk envelope. The method is based on the <em>Bregman proximal point</em> algorithm and alternates between primal and dual stages. Each primal stage solves an adaptively smoothed optimization subproblem, while the dual stage updates a scenario probability distribution via <em>randomized block-coordinate updates</em>. In stochastic implementations, this distribution provides a built-in importance-sampling mechanism that increasingly emphasizes tail-relevant scenarios. By coupling adaptive smoothing with importance sampling, the proposed algorithm can improve computational efficiency over conventional stochastic approximation approaches, particularly in high-confidence CVaR optimization. We establish convergence guarantees for convex objectives, including variants with inexact subproblem solutions, and investigate additional heuristic implementations computationally.",
       "keywords": [
         "Stochastic Optimization",
         "Optimization",
         "Uncertainty Quantification",
         "Machine Learning"
       ],
-      "links": [],
-      "status": "upcoming",
-      "note": "Title and abstract to be announced"
+      "links": [
+        {
+          "label": "Announcement",
+          "url": "https://methods-group-hq.slack.com/archives/C083Q60ESNS/p1796171239227719",
+          "kind": "announcement"
+        }
+      ],
+      "status": "past",
+      "title_source": "channel"
     },
     {
       "date": "2026-12-09",
