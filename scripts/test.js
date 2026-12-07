@@ -484,7 +484,11 @@ test('the interview sheet: 45-minute talks, two on Wed Dec 9 (1:15-2:45 pm ET) a
     });
   }
   assert.equal(interviews.max_per_person, 1);
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(IV, 'signups.json'), 'utf8')), { claims: [] });
+  // The recorded sign-ups all belong to slots on this sheet.
+  const ivSignups = JSON.parse(fs.readFileSync(path.join(IV, 'signups.json'), 'utf8'));
+  assert.ok(Array.isArray(ivSignups.claims));
+  const ivIds = new Set(interviews.days.flatMap((d) => d.slots.map((s) => s.id)));
+  for (const c of ivSignups.claims) assert.ok(ivIds.has(c.slot), c.slot);
   // Slot ids are unique across the live sheets, so a cancellation finds its sheet.
   const ids = liveSheets().flatMap((s) => s.schedule.days.flatMap((d) => d.slots.map((x) => x.id)));
   assert.equal(new Set(ids).size, ids.length);
@@ -597,4 +601,220 @@ test('processIssues: a burst is handled oldest first across both sheets; closed,
   assert.deepEqual(iv.signups.claims.map((c) => [c.slot, c.login, c.issue]), [['iv-dec09-1', 'emmy', 55]]);
   assert.deepEqual(course.signups.claims.map((c) => [c.slot, c.login]), [['dec07-2', 'carl']]);
   assert.ok(iv.changed && course.changed);
+});
+
+// ---- Secret Santa sheet (secret-santa-2026/data/) and the draw (assets/santa-core.js) ----
+
+const SANTA = path.join(__dirname, '..', 'secret-santa-2026', 'data');
+const santa = JSON.parse(fs.readFileSync(path.join(SANTA, 'schedule.json'), 'utf8'));
+const SANTA_OPEN = '2026-12-08T12:00:00-05:00';
+const SANTA_DEADLINE = '2026-12-12T00:00:00-05:00';
+function santaBody(name, hints, slot) {
+  return `### Slot\n\n${slot || 'santa-2026'}\n\n### Your name\n\n${name}\n\n### Gift hints\n\n${hints == null ? '_No response_' : hints}`;
+}
+function sreq(template, body, login, extra) {
+  return { template, fields: parseBody(body), login, number: n++, created_at: '2026-12-08T17:00:00Z', title: '', now: SANTA_OPEN, ...extra };
+}
+
+test('the Secret Santa sheet: one open slot until the end of Fri Dec 11 ET, draw on Sat Dec 12, exchange Fri Dec 18, 5-7 pm, $20', () => {
+  const slots = santa.days.flatMap((d) => d.slots);
+  assert.equal(slots.length, 1);
+  const s = slots[0];
+  assert.deepEqual([s.id, s.label, s.kind, s.capacity, s.open, s.lock_after_close], ['santa-2026', 'Secret Santa 2026', 'santa', null, true, true]);
+  // Midnight at the start of Saturday, so anything sent on Friday ET counts.
+  assert.equal(Date.parse(s.closes_at), Date.parse('2026-12-11T23:59:00-05:00') + 60 * 1000);
+  assert.equal(new Date('2026-12-11T12:00:00Z').getUTCDay(), 5, 'Dec 11 is a Friday');
+  assert.equal(new Date(santa.draw.date + 'T12:00:00Z').getUTCDay(), 6, 'the draw is on a Saturday');
+  assert.equal(new Date(santa.event.date + 'T12:00:00Z').getUTCDay(), 5, 'the exchange is on a Friday');
+  assert.deepEqual([santa.event.start, santa.event.end, santa.event.where], ['2026-12-18T17:00:00-05:00', '2026-12-18T19:00:00-05:00', '170 Hope St.']);
+  assert.deepEqual([santa.budget, santa.max_per_person], ['$20', 1]);
+  for (const m of [s.closed_message, s.locked_message]) assert.match(m, /Friday, December 11/);
+  assert.match(s.joined_message, /Saturday, December 12/);
+  assert.ok(Array.isArray(JSON.parse(fs.readFileSync(path.join(SANTA, 'signups.json'), 'utf8')).claims));
+});
+
+test('santa: records name and optional hints; one entry per person; no cap on numbers', () => {
+  let r = apply({ claims: [] }, santa, sreq('santa', santaBody('Ada Lovelace', 'Tea, puzzles.\r\n\r\n\r\nNo chocolate, please.  ').replace(/\n/g, '\r\n'), 'ada'));
+  assert.ok(r.ok, r.message);
+  assert.match(r.message, /^🎅 You're in the METHODS Group Secret Santa! Names are drawn on Saturday, December 12/);
+  assert.match(r.message, /Your name now appears on the page: https:\/\/methods-group\.github\.io\/public\/$/);
+  const c = r.signups.claims[0];
+  assert.deepEqual(Object.keys(c), ['slot', 'name', 'login', 'hints', 'issue', 'created_at']);
+  assert.deepEqual([c.slot, c.name, c.login, c.hints], ['santa-2026', 'Ada Lovelace', 'ada', 'Tea, puzzles.\n\nNo chocolate, please.']);
+  let s = r.signups;
+  // Hints are optional.
+  r = apply(s, santa, sreq('santa', santaBody('Emmy Noether', null), 'emmy'));
+  assert.ok(r.ok, r.message);
+  assert.equal(r.signups.claims[1].hints, null);
+  s = r.signups;
+  // One entry per person.
+  r = apply(s, santa, sreq('santa', santaBody('Ada again', 'x'), 'ada'));
+  assert.equal(r.ok, false);
+  assert.match(r.message, /already signed up for Secret Santa 2026/);
+  // A name is required.
+  r = apply(s, santa, sreq('santa', santaBody('   ', 'x'), 'carl'));
+  assert.equal(r.ok, false);
+  assert.equal(r.message, 'Please fill in your name.');
+  // Everyone can join.
+  for (let i = 0; i < 30; i++) {
+    r = apply(s, santa, sreq('santa', santaBody(`Person ${i}`, null), `p${i}`));
+    assert.ok(r.ok, r.message);
+    s = r.signups;
+  }
+  assert.equal(s.claims.length, 32);
+});
+
+test('santa-update edits your own name and hints, also after the deadline; nobody else can', () => {
+  let r = apply({ claims: [] }, santa, sreq('santa', santaBody('Ada', 'Old hints'), 'ada'));
+  const s = r.signups;
+  r = apply(s, santa, sreq('santa-update', santaBody('Ada L.', 'Fountain pens'), 'ada', { now: '2026-12-15T09:00:00-05:00', created_at: '2026-12-15T14:00:00Z' }));
+  assert.ok(r.ok, r.message);
+  assert.match(r.message, /✏️ Updated your Secret Santa sign-up/);
+  assert.deepEqual(
+    (({ name, login, hints, updated_at }) => ({ name, login, hints, updated_at }))(r.signups.claims[0]),
+    { name: 'Ada L.', login: 'ada', hints: 'Fountain pens', updated_at: '2026-12-15T14:00:00Z' });
+  assert.equal(s.claims[0].hints, 'Old hints', 'input is not mutated');
+  // Clearing the hints is allowed; clearing the name is not.
+  r = apply(s, santa, sreq('santa-update', santaBody('Ada', null), 'ada'));
+  assert.ok(r.ok, r.message);
+  assert.equal(r.signups.claims[0].hints, null);
+  r = apply(s, santa, sreq('santa-update', santaBody(' ', 'x'), 'ada'));
+  assert.equal(r.ok, false);
+  r = apply(s, santa, sreq('santa-update', santaBody('Emmy', 'Mine now'), 'emmy'));
+  assert.equal(r.ok, false);
+  assert.match(r.message, /No sign-up by @emmy was found for Secret Santa 2026. To join, use the "Join the Secret Santa" button/);
+});
+
+test('santa: joining closes at the deadline; leaving works until then and is locked afterwards', () => {
+  let r = apply({ claims: [] }, santa, sreq('santa', santaBody('Ada', null), 'ada', { now: '2026-12-11T23:59:59-05:00' }));
+  assert.ok(r.ok, r.message);
+  const s = r.signups;
+  for (const now of [SANTA_DEADLINE, '2026-12-12T09:00:00-05:00', Date.parse('2026-12-18T22:00:00Z')]) {
+    r = apply(s, santa, sreq('santa', santaBody('Emmy', null), 'emmy', { now }));
+    assert.equal(r.ok, false, `join at ${now}`);
+    assert.equal(r.message, "Secret Santa sign-ups closed at 11:59 pm ET on Friday, December 11; message Brendan on Slack if you'd still like to join");
+    r = apply(s, santa, sreq('cancel', '### Slot\n\nsanta-2026', 'ada', { now }));
+    assert.equal(r.ok, false, `cancel at ${now}`);
+    assert.match(r.message, /names are being drawn, so your sign-up stays; message Brendan on Slack/);
+    assert.equal(r.signups.claims.length, 1);
+  }
+  r = apply(s, santa, sreq('cancel', '### Slot\n\nsanta-2026', 'ada', { now: '2026-12-11T20:00:00-05:00' }));
+  assert.ok(r.ok, r.message);
+  assert.equal(r.signups.claims.length, 0);
+  // The other sheets' cancellations are not locked by their deadlines.
+  r = apply({ claims: [{ slot: 'nov23', name: 'Ada', login: 'ada' }] }, course, preq('cancel', '### Slot\n\nnov23', 'ada', { now: '2026-12-20T09:00:00-05:00' }));
+  assert.ok(r.ok, r.message);
+});
+
+test('santa forms: recognized by label or title, routed to the Secret Santa sheet, slot found from the title', () => {
+  assert.equal(templateFor({ title: 'Santa: Secret Santa 2026', labels: [] }), 'santa');
+  assert.equal(templateFor({ title: 'Santa update: Secret Santa 2026', labels: [] }), 'santa-update');
+  assert.equal(templateFor({ title: 'x', labels: [{ name: 'santa-update' }] }), 'santa-update');
+  assert.equal(templateFor({ title: 'Santa Claus is coming', labels: [] }), null);
+  const sheets = liveSheets();
+  const id = (t, slot) => (sheetFor(t, { slot }, '', sheets) || {}).id;
+  assert.equal(id('santa', 'santa-2026'), 'secret-santa-2026');
+  assert.equal(id('santa-update', 'santa-2026'), 'secret-santa-2026');
+  assert.equal(id('cancel', 'santa-2026'), 'secret-santa-2026');
+  assert.equal(id('cancel', 'iv-dec16-2'), 'postdoc-interviews-2026');
+  // Slot from the issue title when the field is missing.
+  const body = '### Your name\n\nAda\n\n### Gift hints\n\n_No response_';
+  let r = apply({ claims: [] }, santa, sreq('santa', body, 'ada', { title: 'Santa: Secret Santa 2026' }));
+  assert.ok(r.ok, r.message);
+  assert.equal(r.signups.claims[0].slot, 'santa-2026');
+  // Other forms cannot book the Secret Santa, and the Santa form cannot book other sheets.
+  r = apply({ claims: [] }, santa, sreq('interview', ivBody('santa-2026', 'Ada', 'T', 'A'), 'ada'));
+  assert.equal(r.ok, false);
+  assert.match(r.message, /use the "Join the Secret Santa" button/);
+  r = apply({ claims: [] }, interviews, sreq('santa', santaBody('Ada', null, 'iv-dec16-1'), 'ada'));
+  assert.equal(r.ok, false);
+  r = apply({ claims: [] }, interviews, sreq('santa-update', santaBody('Ada', null, 'iv-dec16-1'), 'ada'));
+  assert.equal(r.ok, false);
+  assert.match(r.message, /has no Secret Santa sign-up to edit/);
+});
+
+test('processIssues: Secret Santa sign-ups land on their own sheet alongside the others', () => {
+  const sheets = liveSheets();
+  const issue = (number, title, body, login) =>
+    ({ number, created_at: `2026-12-08T17:00:${String(number % 60).padStart(2, '0')}Z`, title, body, user: { login }, labels: [], state: 'open' });
+  const results = processIssues([
+    issue(60, 'Santa: Secret Santa 2026', santaBody('Ada', 'Tea'), 'ada'),
+    issue(61, 'Santa: Secret Santa 2026', santaBody('Emmy', null), 'emmy'),
+    issue(62, 'Santa update: Secret Santa 2026', santaBody('Ada L.', 'Tea and puzzles'), 'ada'),
+    issue(63, 'Cancel: Secret Santa 2026', '### Slot\n\nsanta-2026', 'emmy'),
+  ], sheets, SITE, SANTA_OPEN);
+  assert.deepEqual(results.map((r) => [r.issue.number, r.sheet, r.ok]), [
+    [60, 'secret-santa-2026', true], [61, 'secret-santa-2026', true],
+    [62, 'secret-santa-2026', true], [63, 'secret-santa-2026', true],
+  ]);
+  assert.match(results[0].message, /https:\/\/methods-group\.github\.io\/public\/secret-santa-2026\/$/);
+  const sheet = sheets.find((s) => s.id === 'secret-santa-2026');
+  assert.deepEqual(sheet.signups.claims.map((c) => [c.name, c.login, c.hints]), [['Ada L.', 'ada', 'Tea and puzzles']]);
+  assert.ok(sheet.changed);
+});
+
+const SantaCore = require('../assets/santa-core.js');
+
+// A deterministic byte stream for repeatable draws in tests.
+function seeded(seed) {
+  let x = seed >>> 0;
+  return (k) => {
+    const b = new Uint8Array(k);
+    for (let i = 0; i < k; i++) { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; b[i] = x >>> 24; }
+    return b;
+  };
+}
+
+test('draw: everyone gives once and gets once, nobody draws themselves, no pairs swap gifts (n >= 3)', () => {
+  for (let size = 2; size <= 12; size++) {
+    const people = Array.from({ length: size }, (_, i) => ({ name: `Person ${String.fromCharCode(65 + i)}`, login: `p${i}` }));
+    for (let seed = 1; seed <= 40; seed++) {
+      const matches = SantaCore.draw(people, seeded(seed * 7919 + size));
+      assert.equal(matches.length, size);
+      const givers = new Set(matches.map((m) => m.giver.login));
+      const recipients = new Set(matches.map((m) => m.recipient.login));
+      assert.equal(givers.size, size);
+      assert.equal(recipients.size, size);
+      const to = new Map(matches.map((m) => [m.giver.login, m.recipient.login]));
+      for (const [g, r] of to) {
+        assert.notEqual(g, r);
+        if (size >= 3) assert.notEqual(to.get(r), g, 'no two people draw each other');
+      }
+      // One circle through everyone: following the matches visits all participants.
+      let cur = people[0].login; const seen = new Set();
+      for (let i = 0; i < size; i++) { seen.add(cur); cur = to.get(cur); }
+      assert.equal(cur, people[0].login);
+      assert.equal(seen.size, size);
+      // Listed by giver name, so the order says nothing about the circle.
+      assert.deepEqual(matches.map((m) => m.giver.name), [...matches.map((m) => m.giver.name)].sort((a, b) => a.localeCompare(b)));
+    }
+  }
+  assert.throws(() => SantaCore.draw([{ name: 'Solo', login: 'solo' }]), /at least two people/);
+});
+
+test('draw: with the real random source every circle is possible (smoke test on four people)', () => {
+  const people = ['A', 'B', 'C', 'D'].map((x) => ({ name: x, login: x.toLowerCase() }));
+  const seen = new Set();
+  for (let i = 0; i < 2000; i++) {
+    seen.add(SantaCore.draw(people).map((m) => m.giver.login + m.recipient.login).join(' '));
+  }
+  assert.equal(seen.size, 6, 'four people can sit around a circle in (4-1)! = 6 ways');
+});
+
+test('tokens: round-trip names with accents and quotes; logins may be null; damaged tokens decode to null', () => {
+  const match = { giver: { name: 'Gonçalo "G" Ó\'Brien', login: 'gob' }, recipient: { name: 'Zoë 李', login: null } };
+  const token = SantaCore.encodeToken(match, seeded(42));
+  assert.match(token, /^[A-Za-z0-9_-]+$/, 'URL-safe');
+  assert.deepEqual(SantaCore.decodeToken(token), match);
+  assert.deepEqual(SantaCore.decodeToken(SantaCore.encodeToken(match)), match);
+  // The token does not show the names, either as they are or once base64-decoded.
+  assert.doesNotMatch(token, /Zo|Brien|gob/i);
+  assert.doesNotMatch(Buffer.from(token.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('latin1'), /Zo|Brien|gob|name|login/);
+  // Two links for the same match look different.
+  assert.notEqual(SantaCore.encodeToken(match), SantaCore.encodeToken(match));
+  for (const bad of ['', 'abc', token.slice(0, -4), 'x' + token.slice(1), '%%%', null]) {
+    assert.equal(SantaCore.decodeToken(bad), null, String(bad));
+  }
+  assert.equal(SantaCore.personKey({ name: 'Ada', login: 'AdaL' }), 'gh:adal');
+  assert.equal(SantaCore.personKey({ name: ' Ada Lovelace ', login: null }), 'name:ada lovelace');
 });

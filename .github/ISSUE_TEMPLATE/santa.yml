@@ -1,0 +1,29 @@
+name: Join the Secret Santa (METHODS Group)
+description: Sign up for the METHODS Group Secret Santa. Start from the Secret Santa page so the form is filled in for you.
+title: "Santa: "
+labels: [santa]
+body:
+  - type: markdown
+    attributes:
+      value: Your name and gift hints appear on the public Secret Santa page, and your Secret Santa sees them with your name. You can change them later with **Edit my sign-up** on that page.
+  - type: input
+    id: slot
+    attributes:
+      label: Slot
+      description: Filled in from the Secret Santa page; leave it as is
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Your name
+      description: As you would like it shown on the page and to your Secret Santa
+    validations:
+      required: true
+  - type: textarea
+    id: hints
+    attributes:
+      label: Gift hints
+      description: Optional. A few things you like, or would rather not get, to help your Secret Santa.
+    validations:
+      required: false

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Draw names &middot; Secret Santa 2026 &middot; METHODS Group</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/santa.css">
+</head>
+<body class="santa">
+<div class="wrap">
+  <header>
+    <div class="eyebrow">METHODS Group &middot; Secret Santa 2026 &middot; For the organizer</div>
+    <h1>Draw names</h1>
+    <p class="sub">After sign-ups close, press <strong>Draw names</strong>. Everyone gets a private link that shows only their own match; send each one to its owner in a Slack direct message. The links don&rsquo;t show any names, so you can take part too. Just open only your own.</p>
+  </header>
+
+  <section class="draw-box" aria-labelledby="who-heading">
+    <div class="signup-head">
+      <h2 id="who-heading">In the draw</h2>
+      <div class="tally">
+        <div class="count" id="count"><b>&ndash;</b> people</div>
+        <div class="status" id="status" data-state="wait" aria-live="polite"><span class="dot"></span><span id="status-text">Loading the sign-ups&hellip;</span></div>
+      </div>
+    </div>
+    <p class="notice" id="open-note" hidden></p>
+    <ul class="chips" id="names"></ul>
+    <div class="draw-controls">
+      <button type="button" class="btn santa-btn" id="draw-btn" disabled>Draw names</button>
+      <button type="button" class="btn ghost" id="refresh">Refresh the list</button>
+    </div>
+  </section>
+
+  <section class="draw-result" id="result" hidden aria-labelledby="links-heading">
+    <div class="signup-head">
+      <h2 id="links-heading">Private links</h2>
+      <p class="draw-summary" id="summary" aria-live="polite"></p>
+    </div>
+    <p class="notice" id="changed-note" hidden></p>
+    <ol class="draw-list" id="links"></ol>
+    <div class="draw-controls">
+      <button type="button" class="btn ghost" id="copy-all">Copy all links</button>
+      <button type="button" class="btn ghost" id="start-over">Start over</button>
+    </div>
+    <div class="confirm" id="confirm" hidden>
+      <p>Start over? This deletes the draw from this browser. Links you have already sent would still show their old matches, so only do this before sending any.</p>
+      <div class="btns">
+        <button type="button" class="btn danger" id="confirm-yes">Yes, delete this draw</button>
+        <button type="button" class="btn ghost" id="confirm-no">Cancel</button>
+      </div>
+    </div>
+    <p class="foot">The draw is saved in this browser only, so send every link from this device. <em>Copy message</em> copies a short note with the link, the budget, and the party&rsquo;s time and place; tick <em>Sent</em> as you go.</p>
+  </section>
+
+  <p class="foot"><a href="./">Back to the Secret Santa page</a></p>
+</div>
+<script defer src="../assets/santa-core.js"></script>
+<script defer src="../assets/santa-draw.js"></script>
+</body>
+</html>

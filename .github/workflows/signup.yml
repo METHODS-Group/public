@@ -28,6 +28,8 @@ jobs:
         || contains(github.event.issue.labels.*.name, 'cancel')
         || contains(github.event.issue.labels.*.name, 'interview')
         || contains(github.event.issue.labels.*.name, 'interview-update')
+        || contains(github.event.issue.labels.*.name, 'santa')
+        || contains(github.event.issue.labels.*.name, 'santa-update')
         || startsWith(github.event.issue.title, 'Present:')
         || startsWith(github.event.issue.title, 'Update:')
         || startsWith(github.event.issue.title, 'Claim:')
@@ -35,6 +37,8 @@ jobs:
         || startsWith(github.event.issue.title, 'Cancel:')
         || startsWith(github.event.issue.title, 'Interview:')
         || startsWith(github.event.issue.title, 'Interview update:')
+        || startsWith(github.event.issue.title, 'Santa:')
+        || startsWith(github.event.issue.title, 'Santa update:')
       ))
     runs-on: ubuntu-latest
     steps:
@@ -58,7 +62,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # The sign-ups of every live sheet (see SHEETS in scripts/process.js).
-          FILES="data/signups.json postdoc-interviews-2026/data/signups.json"
+          FILES="data/signups.json postdoc-interviews-2026/data/signups.json secret-santa-2026/data/signups.json"
           CHANGED=""
           for f in $FILES; do
             if [ -f "$f" ] && ! git diff --quiet -- "$f"; then CHANGED="$CHANGED $f"; fi

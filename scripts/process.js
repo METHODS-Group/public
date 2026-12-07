@@ -16,12 +16,13 @@ const SIGNUPS_PATH = path.join(ROOT, 'data', 'signups.json');
 const SHEETS = [
   { id: 'apma2570b', dir: 'data', page: '', templates: ['claim', 'join', 'present', 'update', 'cancel'] },
   { id: 'postdoc-interviews-2026', dir: 'postdoc-interviews-2026/data', page: 'postdoc-interviews-2026/', templates: ['interview', 'interview-update', 'cancel'] },
+  { id: 'secret-santa-2026', dir: 'secret-santa-2026/data', page: 'secret-santa-2026/', templates: ['santa', 'santa-update', 'cancel'] },
 ];
 
 // Issue-form field labels (from .github/ISSUE_TEMPLATE/*.yml) mapped to field ids.
 // Room and Email belong to the meeting/group forms of visitor sheets (see
 // thomas-visit-2026/); the presentation forms use the title and description,
-// which the interview forms label "Abstract".
+// which the interview forms label "Abstract"; the Secret Santa forms add gift hints.
 const FIELD_IDS = {
   'Slot': 'slot',
   'Your name': 'name',
@@ -30,16 +31,18 @@ const FIELD_IDS = {
   'Presentation title': 'talk_title',
   'Brief description': 'description',
   'Abstract': 'description',
+  'Gift hints': 'hints',
 };
 
 // Which slot kind each sign-up form books, and the page button for each kind.
-const TEMPLATE_KIND = { claim: 'meeting', join: 'group', present: 'presentation', interview: 'presentation' };
-const BUTTON = { meeting: 'Claim', group: 'Join', presentation: 'Sign up' };
-const TEMPLATES = ['claim', 'join', 'present', 'update', 'cancel', 'interview', 'interview-update'];
+const TEMPLATE_KIND = { claim: 'meeting', join: 'group', present: 'presentation', interview: 'presentation', santa: 'santa' };
+const BUTTON = { meeting: 'Claim', group: 'Join', presentation: 'Sign up', santa: 'Join the Secret Santa' };
+const TEMPLATES = ['claim', 'join', 'present', 'update', 'cancel', 'interview', 'interview-update', 'santa', 'santa-update'];
 // Forms that edit the title and description of one's own presentation sign-up.
 const UPDATE_TEMPLATES = ['update', 'interview-update'];
 // Issue-title prefixes of the forms ("Interview update: Wed Dec 9, 1:00 pm ET").
-const TITLE_PREFIX = /^(claim|join|cancel|present|update|interview update|interview):\s*(.*)$/i;
+// Longer prefixes come first so "Santa update:" is not read as "Santa:".
+const TITLE_PREFIX = /^(claim|join|cancel|present|update|interview update|interview|santa update|santa):\s*(.*)$/i;
 
 // GitHub renders an issue form as "### <label>\n\n<value>" sections.
 function parseBody(body) {
@@ -126,12 +129,31 @@ function apply(signups, schedule, req) {
   if (slot.kind === 'reserved') return fail(`${slot.label} is reserved and cannot be changed through the sign-up forms.`);
 
   if (template === 'cancel') {
+    // A slot with `lock_after_close` keeps its list once sign-ups close (the Secret Santa
+    // draw depends on it), so cancellations go to the organizer from then on.
+    if (slot.lock_after_close && closedAt(slot, now)) {
+      return fail(slot.locked_message || `Sign-ups for ${slot.label} are closed, so your sign-up stays; message Brendan if you need to drop out.`);
+    }
     const before = next.claims.length;
     next.claims = next.claims.filter((c) => !(c.slot === slot.id && c.login === login));
     if (next.claims.length === before) {
       return fail(`No sign-up by @${login} was found for ${slot.label}.`);
     }
     return { ok: true, message: `🗑️ Removed your sign-up for ${slot.label}. The sign-up page will update shortly: ${page}`, signups: next };
+  }
+
+  // Edit the name and gift hints of your own Secret Santa sign-up. Like cancel before
+  // the deadline, this works at any time, so hints can be refined after the draw.
+  if (template === 'santa-update') {
+    if (slot.kind !== 'santa') return fail(`${slot.label} has no Secret Santa sign-up to edit.`);
+    const i = next.claims.findIndex((c) => c.slot === slot.id && c.login === login);
+    if (i === -1) {
+      return fail(`No sign-up by @${login} was found for ${slot.label}. To join, use the "${BUTTON.santa}" button on the page: ${page}`);
+    }
+    const name = text(fields.name);
+    if (!name) return fail('Please fill in your name.');
+    next.claims[i] = { ...next.claims[i], name, hints: text(fields.hints), updated_at: created_at || new Date().toISOString() };
+    return { ok: true, message: `✏️ Updated your Secret Santa sign-up. The page will update shortly: ${page}`, signups: next };
   }
 
   // What the sheet calls the description in messages ("abstract" on the interview sheet).
@@ -186,6 +208,23 @@ function apply(signups, schedule, req) {
 
   const name = (fields.name || '').trim();
   if (!name) return fail('Please fill in your name.');
+
+  // Secret Santa: one shared slot; each entry is a name and optional gift hints.
+  if (slot.kind === 'santa') {
+    next.claims.push({
+      slot: slot.id,
+      name,
+      login,
+      hints: text(fields.hints),
+      issue: number,
+      created_at: created_at || new Date().toISOString(),
+    });
+    return {
+      ok: true,
+      message: `🎅 ${slot.joined_message || `You're signed up for ${slot.label}.`} Your name now appears on the page: ${page}`,
+      signups: next,
+    };
+  }
 
   if (slot.kind === 'presentation') {
     const talkTitle = text(fields.talk_title);

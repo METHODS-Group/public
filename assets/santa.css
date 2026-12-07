@@ -1,0 +1,113 @@
+/* Secret Santa page and its draw page (secret-santa-2026/): builds on style.css with a few festive accents. */
+body.santa {
+  margin: 0;
+  --santa: #b3261e; --santa-ink: #ffffff; --santa-soft: #fbeceb;
+  --pine: #1f6b47; --pine-soft: #e4f2ea;
+  --gold: #9a6a00;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.santa {
+    --santa: #f08a7e; --santa-ink: #1c0b09; --santa-soft: #33191a;
+    --pine: #79cfa3; --pine-soft: #15302a; --gold: #f0c26a;
+  }
+}
+:root[data-theme="dark"] body.santa {
+  --santa: #f08a7e; --santa-ink: #1c0b09; --santa-soft: #33191a;
+  --pine: #79cfa3; --pine-soft: #15302a; --gold: #f0c26a;
+}
+
+/* A candy-cane ribbon across the top of the page. */
+body.santa::before { content: ""; display: block; height: 8px; background: repeating-linear-gradient(-45deg, var(--santa) 0 10px, var(--surface) 10px 20px); }
+
+.santa h1 { display: flex; align-items: center; gap: 14px; }
+.santa .h1-gift { width: .95em; height: .95em; flex: 0 0 auto; }
+.santa .h1-gift .box { fill: var(--santa); }
+.santa .h1-gift .lid { fill: var(--santa); filter: brightness(.9); }
+.santa .h1-gift .ribbon, .santa .h1-gift .bow { fill: var(--pine); }
+
+/* The four key facts under the title. */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin: 12px 0 0; }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px 11px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fact dt { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.fact dd { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 18px; line-height: 1.25; }
+.fact .fine { display: block; margin-top: 3px; font-family: var(--font-body); font-weight: 400; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.fact.key { border-color: var(--santa); box-shadow: inset 0 3px 0 var(--santa); }
+
+/* Buttons. */
+.btn.santa-btn { background: var(--santa); color: var(--santa-ink); font-size: 15px; padding: 10px 18px; border-radius: 8px; }
+.btn.santa-btn:hover { filter: brightness(1.08); }
+.btn.santa-btn[disabled] { filter: grayscale(.6); }
+
+/* Sign-up section: heading with the tally, the join box, controls, then everyone who is in. */
+.santa .signup, .santa .draw-box, .santa .draw-result { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
+.santa .signup-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; }
+.santa .signup-head h2 { font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 1.1; margin: 0; }
+.santa .count b { color: var(--santa); }
+.santa .signup .bar { padding-block: 12px; }
+
+.join { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 16px 18px; border-radius: 10px; border: 1px dashed var(--santa); background: var(--santa-soft); }
+.join-text { margin: 0; flex: 1 1 300px; font-size: 14px; max-width: 70ch; }
+.join-text .when { font-weight: 700; }
+.join.closed { border: 1px solid var(--line); background: var(--lunch-soft); }
+.join.closed .join-text { font-size: 14.5px; }
+
+.elves { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.elf { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--pine); border-radius: 10px; padding: 11px 16px 12px 13px; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.elf:nth-child(3n+2) { border-left-color: var(--santa); }
+.elf:nth-child(3n) { border-left-color: var(--gold); }
+.elf-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.elf .name { font-weight: 700; font-size: 15.5px; overflow-wrap: anywhere; }
+.elf .hints { margin: 0; font-size: 14px; white-space: pre-line; overflow-wrap: anywhere; }
+.elf .hints.none { color: var(--muted); font-style: italic; }
+.elf .acts { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 1px; }
+.elves .empty { grid-column: 1 / -1; border: 1px dashed var(--line); border-radius: 10px; padding: 18px; color: var(--muted); text-align: center; background: var(--surface); }
+
+/* How it works. */
+.santa .info { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 10px; background: var(--pine-soft); border: 1px solid var(--line); }
+.steps { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 8px; font-size: 14.5px; max-width: 80ch; }
+.steps strong { font-weight: 700; }
+.steps li::marker { font-family: var(--font-mono); font-weight: 500; color: var(--pine); }
+.foot .quiet { color: var(--muted); white-space: nowrap; }
+
+/* The private reveal (#santa=<token>): a candy-striped gift around a plain card. */
+.reveal { scroll-margin-top: 16px; }
+.gift { padding: 14px; border-radius: 16px; background: repeating-linear-gradient(45deg, var(--santa) 0 14px, var(--santa-soft) 14px 28px); }
+.gift-inner { background: var(--surface); border-radius: 10px; padding: 26px 20px 24px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+.reveal-kicker { margin: 0; font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--santa); }
+.reveal-hi { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(24px, 4.5vw, 30px); line-height: 1.15; text-wrap: balance; }
+.reveal-note { margin: 0; max-width: 48ch; color: var(--muted); font-size: 14.5px; }
+.reveal-body { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; margin-top: 4px; }
+.reveal-label { margin: 0; font-size: 15px; color: var(--muted); }
+.reveal-name { margin: -4px 0 4px; font-family: var(--font-display); font-weight: 600; font-size: clamp(34px, 8vw, 52px); line-height: 1.08; color: var(--santa); text-wrap: balance; overflow-wrap: anywhere; outline: none; }
+.reveal-hints { width: 100%; max-width: 60ch; text-align: left; background: var(--pine-soft); border-radius: 10px; padding: 10px 14px 12px; }
+.reveal-hints p { margin: 4px 0 0; font-size: 15px; white-space: pre-line; overflow-wrap: anywhere; }
+.reveal-hints p.none { color: var(--muted); font-style: italic; }
+.reveal-todo { width: 100%; max-width: 60ch; text-align: left; margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; }
+.reveal.broken .gift { background: repeating-linear-gradient(45deg, var(--line) 0 14px, var(--surface) 14px 28px); }
+.reveal.broken .reveal-kicker { color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-body.pop .reveal-name { animation: santa-pop .55s cubic-bezier(.2, .9, .3, 1.3); }
+  .reveal-body.pop .reveal-hints, .reveal-body.pop .reveal-todo { animation: santa-fade .6s ease-out; }
+}
+@keyframes santa-pop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes santa-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Draw page. */
+.draw-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.draw-summary { margin: 0; font-size: 14px; color: var(--muted); }
+.draw-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.draw-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.draw-item.sent { background: var(--mine-soft); border-color: var(--mine); }
+.draw-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.draw-who .name { font-weight: 700; }
+.draw-acts { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.sent-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted); cursor: pointer; }
+.sent-toggle input { width: 18px; height: 18px; accent-color: var(--mine); }
+.draw-item .link-text { flex: 1 1 100%; font: inherit; font-family: var(--font-mono); font-size: 12px; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+.confirm { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 8px; background: var(--warn-soft); }
+.confirm p { margin: 0; font-size: 14px; }
+@media (max-width: 560px) {
+  .santa .signup-head h2 { font-size: 24px; }
+  .gift { padding: 10px; }
+  .gift-inner { padding: 22px 14px 20px; }
+}

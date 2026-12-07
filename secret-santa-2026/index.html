@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Secret Santa 2026 &middot; METHODS Group</title>
+<meta name="description" content="Sign up for the METHODS Group Secret Santa by Friday, December 11. Gifts (about $20) are exchanged at the group's holiday pizza party on Friday, December 18, 5–7 pm, 170 Hope St.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/santa.css">
+</head>
+<body class="santa">
+<div class="wrap">
+  <header>
+    <div class="eyebrow">METHODS Group &middot; Secret Santa &middot; December 2026</div>
+    <h1><svg class="h1-gift" viewBox="0 0 48 48" aria-hidden="true"><rect class="box" x="7" y="21" width="34" height="22" rx="3"/><rect class="lid" x="4" y="14" width="40" height="9" rx="2.5"/><rect class="ribbon" x="21" y="14" width="6" height="29"/><path class="bow" d="M24 14c-2.6-6.4-10.2-8.6-11.3-4.2C11.8 13.4 18.6 14 24 14zm0 0c2.6-6.4 10.2-8.6 11.3-4.2C36.2 13.4 29.4 14 24 14z"/></svg>Secret Santa 2026</h1>
+    <p class="sub">Draw a name, find a gift for about $20, and bring it wrapped to the group&rsquo;s holiday pizza party. Everyone who signs up gives one gift and gets one.</p>
+    <dl class="facts">
+      <div class="fact key"><dt>Sign up by</dt><dd>Friday, December 11<span class="fine">11:59 pm ET</span></dd></div>
+      <div class="fact"><dt>Names drawn</dt><dd>Saturday, December 12<span class="fine">Your match arrives as a private link on Slack</span></dd></div>
+      <div class="fact"><dt>Gift exchange</dt><dd>Friday, December 18<span class="fine">5&ndash;7 pm &middot; 170 Hope St.</span></dd></div>
+      <div class="fact"><dt>Budget</dt><dd>About $20<span class="fine">Wrapped and labeled with their name</span></dd></div>
+    </dl>
+  </header>
+
+  <section class="reveal" id="reveal" hidden aria-labelledby="reveal-hi">
+    <div class="gift">
+      <div class="gift-inner">
+        <p class="reveal-kicker">Your Secret Santa match</p>
+        <h2 class="reveal-hi" id="reveal-hi">Your match is ready</h2>
+        <p class="reveal-note" id="reveal-note">This link is just for you.</p>
+        <button type="button" class="btn santa-btn" id="reveal-btn">Reveal my person</button>
+        <div class="reveal-body" id="reveal-body" hidden>
+          <p class="reveal-label">You&rsquo;re the Secret Santa for</p>
+          <p class="reveal-name" id="reveal-name" tabindex="-1"></p>
+          <div class="reveal-hints">
+            <span class="bar-label">Their gift hints</span>
+            <p id="reveal-hints"></p>
+          </div>
+          <ul class="reveal-todo" id="reveal-todo"></ul>
+          <button type="button" class="btn ghost" id="reveal-hide">Hide</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="signup" id="sign-up" aria-labelledby="signup-heading">
+    <div class="signup-head">
+      <h2 id="signup-heading">Who&rsquo;s in</h2>
+      <div class="tally">
+        <div class="count" id="count"><b>&ndash;</b> signed up</div>
+        <div class="status" id="status" data-state="wait" aria-live="polite"><span class="dot"></span><span id="status-text">Loading the sign-ups&hellip;</span></div>
+      </div>
+    </div>
+
+    <div class="join" id="join">
+      <a class="btn santa-btn" id="join-btn" href="https://github.com/METHODS-Group/public/issues/new?template=santa.yml&amp;title=Santa%3A%20Secret%20Santa%202026&amp;slot=santa-2026" target="_blank" rel="noopener">Join the Secret Santa</a>
+      <p class="join-text" id="join-text">Opens a pre-filled GitHub form: add your name and, if you like, a few gift hints, then submit it. Your name appears below within about a minute. You need to be signed in to GitHub. Sign-ups close at 11:59 pm ET on Friday, December 11.</p>
+    </div>
+
+    <div class="bar">
+      <div class="fields">
+        <div class="field">
+          <span class="bar-label">Already signed up?</span>
+          <div class="btns">
+            <a id="my-issues" class="btn ghost" href="https://github.com/METHODS-Group/public/issues" target="_blank" rel="noopener">Open your sign-up issues</a>
+            <button id="refresh" type="button" class="btn ghost">Refresh</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <noscript><p class="notice">This page needs JavaScript to show who has signed up. The list is in <a href="data/signups.json">data/signups.json</a>.</p></noscript>
+
+    <ul class="elves" id="people" aria-live="polite"></ul>
+  </section>
+
+  <section class="info" aria-labelledby="how-heading">
+    <h2 id="how-heading" class="bar-label">How it works</h2>
+    <ol class="steps">
+      <li><strong>Join by Friday, December 11.</strong> Press <em>Join the Secret Santa</em> and submit the form. Gift hints are optional, and you can change them at any time with <em>Edit my sign-up</em>, even after names are drawn.</li>
+      <li><strong>Get your person.</strong> On Saturday, December 12, names are drawn and each Santa gets a private link on Slack. Open it to see who you&rsquo;re giving a gift to, along with their gift hints.</li>
+      <li><strong>Find a gift.</strong> Spend about $20, and keep it a secret.</li>
+      <li><strong>Bring it to the party.</strong> Wrap your gift, label it with the recipient&rsquo;s name (not yours), and bring it to the group&rsquo;s holiday pizza party on Friday, December 18, 5&ndash;7 pm, at 170 Hope St. If you can&rsquo;t be there, let Brendan know.</li>
+    </ol>
+  </section>
+
+  <p class="foot">Your name, GitHub login, and gift hints are stored in this <a href="https://github.com/METHODS-Group/public">public repository</a> and are visible to anyone. No GitHub account, or something wrong? Message Brendan on Slack and he&rsquo;ll add you. <a class="quiet" href="draw.html">Organizer: draw names</a></p>
+</div>
+<script defer src="../assets/santa-core.js"></script>
+<script defer src="../assets/santa.js"></script>
+</body>
+</html>
