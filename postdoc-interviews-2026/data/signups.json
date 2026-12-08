@@ -22,10 +22,11 @@
       "slot": "iv-dec09-1",
       "name": "Zeyi Xu",
       "login": "zeyi-xu",
-      "title": "Accelerated Mirror Descent Methods in Scientific Computing",
-      "description": "Many computational problems require iterates that respect positivity and conservation of mass. Mirror descent methods enforce such structure through a Bregman divergence, and classical solvers such as the Sinkhorn algorithm for optimal transport can be viewed in this way. In this talk, I present accelerated solvers of this type. I begin with a brief overview of our work and its two main applications, entropic optimal transport and the JKO time steps of Wasserstein gradient flows such as the Poisson–Nernst–Planck system. I then discuss these solvers in more details. I show how acceleration can be added to a classical method while keeping its structure, and why the gain grows as the problem becomes harder. I close with possible connections to the group's Bregman-based finite element methods for variational inequalities, and to solvers for nonlinear PDEs. This is joint work with Long Chen.",
+      "title": "Accelerated Mirror Descent Solvers for Optimal Transport and Wasserstein Gradient Flow PDEs",
+      "description": "The speed of a first-order method is governed by a condition number, and that number depends on the geometry in which it is measured. Several classical solvers can be viewed as mirror descent in a geometry adapted to the problem, which keeps each step cheap and improves the conditioning. On hard problems, however, they still need many steps. In this talk, I show how momentum in the same geometry accelerates them while keeping the cost per step. After a brief overview of our framework, I present two such solvers. The first accelerates the Sinkhorn algorithm for entropic optimal transport. It converges at a global linear rate and needs 22 to 26 times fewer calls to the Sinkhorn map at small regularization. The second accelerates generalized conditional gradient methods for the JKO steps of Wasserstein gradient flows. Its inner work grows with the square root of the condition number instead of linearly, with examples on the granular media equation and a three-dimensional Poisson–Nernst–Planck system. I close with connections to the group's proximal Galerkin and latent variable proximal point methods, and with questions on accelerating them. This is joint work with Long Chen.",
       "issue": 45,
-      "created_at": "2026-11-26T06:33:23Z"
+      "created_at": "2026-11-26T06:33:23Z",
+      "updated_at": "2026-12-08T08:22:21Z"
     },
     {
       "slot": "iv-dec16-1",
