@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02",
+  "updated": "2026-12-08",
   "semester": {
     "name": "Fall 2026",
     "when": "Wednesdays, 1:00–3:00 pm ET",
@@ -9,11 +9,11 @@
   },
   "sync": {
     "channel": "C083Q60ESNS",
-    "channel_last_ts": "1796171239.227719",
+    "channel_last_ts": "1796769773.535939",
     "sheet_id": "1jcNUKmm2uvCUYQMNY8rUwx8yA91LiCYYOIfEvkDuJIQ",
     "sheet_tab": "Fall 2026",
     "precedence": "channel",
-    "last_run": "2026-12-02"
+    "last_run": "2026-12-08"
   },
   "talks": [
     {
@@ -633,25 +633,30 @@
     },
     {
       "date": "2026-12-09",
-      "presenter": "Postdoc candidates",
+      "presenter": "Zeyi Xu (UC Irvine); Alessio Cesarano (Koblenz)",
       "title": "Postdoc candidate presentations",
-      "abstract": "",
+      "abstract": "1:15 pm: Zeyi Xu (UC Irvine), “Accelerated Mirror Descent Methods in Scientific Computing”<br>2:00 pm: Alessio Cesarano (Koblenz), “Shape optimization of electric machines”",
       "keywords": [],
       "links": [
         {
-          "label": "Speakers, titles, and times (postdoc interviews page)",
+          "label": "Abstracts (postdoc interviews page)",
           "url": "https://methods-group.github.io/public/postdoc-interviews-2026/",
           "kind": "announcement"
         },
         {
           "label": "Announcement",
+          "url": "https://methods-group-hq.slack.com/archives/C083Q60ESNS/p1796769773535939",
+          "kind": "announcement"
+        },
+        {
+          "label": "Earlier announcement (both interview days)",
           "url": "https://methods-group-hq.slack.com/archives/C083Q60ESNS/p1795883341420749",
           "kind": "announcement"
         }
       ],
       "status": "upcoming",
       "title_source": "channel",
-      "note": "Research presentations (1:15–2:45 pm ET) by candidates for the group’s postdoctoral position; see the postdoc interviews page for speakers and titles."
+      "note": "Research presentations by candidates for the group’s postdoctoral position. Candidates present on Zoom; the group attends in the seminar room."
     },
     {
       "date": "2026-12-16",
