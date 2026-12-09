@@ -23,6 +23,14 @@
       "hints": null,
       "issue": 52,
       "created_at": "2026-12-08T15:16:21Z"
+    },
+    {
+      "slot": "santa-2026",
+      "name": "Anton",
+      "login": "tonmalan",
+      "hints": null,
+      "issue": 53,
+      "created_at": "2026-12-09T17:12:22Z"
     }
   ]
 }
