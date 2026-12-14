@@ -303,7 +303,15 @@ test('issue #1 verbatim: unlabeled Join issue is recorded for tue-2100', () => {
 
 // ---- APMA 2570B presentation sheet (data/schedule.json) ----
 
-const course = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'schedule.json'), 'utf8'));
+// The live sheet is closed now that every class has passed; the sign-up logic is tested
+// against a copy of it with every slot reopened.
+const liveCourse = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'schedule.json'), 'utf8'));
+function reopened(schedule) {
+  const copy = JSON.parse(JSON.stringify(schedule));
+  for (const d of copy.days) for (const s of d.slots) s.open = true;
+  return copy;
+}
+const course = reopened(liveCourse);
 const BEFORE = '2026-11-12T12:00:00-05:00';
 function presentBody(slot, name, title, description) {
   return [
@@ -317,20 +325,20 @@ function preq(template, body, login, extra) {
   return { template, fields: parseBody(body), login, number: n++, created_at: '2026-11-11T12:00:00Z', title: '', now: BEFORE, ...extra };
 }
 
-test('the course sheet: one talk on Nov 23, two on Nov 30 and Dec 7, each closing when class starts', () => {
-  assert.deepEqual(course.days.map((d) => [d.date, d.slots.map((s) => s.id)]), [
+test('the course sheet: one talk on Nov 23, two on Nov 30 and Dec 7, each closing when class starts; all closed now', () => {
+  assert.deepEqual(liveCourse.days.map((d) => [d.date, d.slots.map((s) => s.id)]), [
     ['2026-11-23', ['nov23']],
     ['2026-11-30', ['nov30-1', 'nov30-2']],
     ['2026-12-07', ['dec07-1', 'dec07-2']],
   ]);
-  for (const d of course.days) {
+  for (const d of liveCourse.days) {
     assert.equal(new Date(d.date + 'T12:00:00Z').getUTCDay(), 1, `${d.date} is a Monday`);
     for (const s of d.slots) {
-      assert.deepEqual([s.kind, s.capacity, s.open], ['presentation', 1, true]);
+      assert.deepEqual([s.kind, s.capacity, s.open], ['presentation', 1, false]);
       assert.equal(s.closes_at, `${d.date}T15:00:00-05:00`);
     }
   }
-  assert.equal(course.max_per_person, 1);
+  assert.equal(liveCourse.max_per_person, 1);
   const signups = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'signups.json'), 'utf8'));
   assert.ok(Array.isArray(signups.claims));
 });
@@ -453,7 +461,10 @@ function ivreq(template, body, login, extra) {
 // Both live sheets, loaded fresh from the repository for each test.
 function liveSheets() {
   const sheets = loadSheets(path.join(__dirname, '..'));
-  for (const s of sheets) s.signups = { claims: [] };
+  for (const s of sheets) {
+    s.signups = { claims: [] };
+    if (s.id === 'apma2570b') s.schedule = reopened(s.schedule);
+  }
   return sheets;
 }
 const SITE = 'https://methods-group.github.io/public/';

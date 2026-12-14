@@ -18,7 +18,7 @@
           "minutes": 60,
           "kind": "presentation",
           "capacity": 1,
-          "open": true,
+          "open": false,
           "closes_at": "2026-11-23T15:00:00-05:00",
           "closed_message": "Sign-ups for Mon Nov 23 closed when that class started; email Brendan if you need to change the schedule"
         }
@@ -37,7 +37,7 @@
           "minutes": 60,
           "kind": "presentation",
           "capacity": 1,
-          "open": true,
+          "open": false,
           "closes_at": "2026-11-30T15:00:00-05:00",
           "closed_message": "Sign-ups for Mon Nov 30 closed when that class started; email Brendan if you need to change the schedule"
         },
@@ -48,7 +48,7 @@
           "minutes": 60,
           "kind": "presentation",
           "capacity": 1,
-          "open": true,
+          "open": false,
           "closes_at": "2026-11-30T15:00:00-05:00",
           "closed_message": "Sign-ups for Mon Nov 30 closed when that class started; email Brendan if you need to change the schedule"
         }
@@ -67,7 +67,7 @@
           "minutes": 60,
           "kind": "presentation",
           "capacity": 1,
-          "open": true,
+          "open": false,
           "closes_at": "2026-12-07T15:00:00-05:00",
           "closed_message": "Sign-ups for Mon Dec 7 closed when that class started; email Brendan if you need to change the schedule"
         },
@@ -78,7 +78,7 @@
           "minutes": 60,
           "kind": "presentation",
           "capacity": 1,
-          "open": true,
+          "open": false,
           "closes_at": "2026-12-07T15:00:00-05:00",
           "closed_message": "Sign-ups for Mon Dec 7 closed when that class started; email Brendan if you need to change the schedule"
         }
