@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-09",
+  "updated": "2026-12-14",
   "semester": {
     "name": "Fall 2026",
     "when": "Wednesdays, 1:00–3:00 pm ET",
@@ -9,11 +9,11 @@
   },
   "sync": {
     "channel": "C083Q60ESNS",
-    "channel_last_ts": "1796769773.535939",
+    "channel_last_ts": "1797267485.555809",
     "sheet_id": "1jcNUKmm2uvCUYQMNY8rUwx8yA91LiCYYOIfEvkDuJIQ",
     "sheet_tab": "Fall 2026",
     "precedence": "channel",
-    "last_run": "2026-12-09"
+    "last_run": "2026-12-14"
   },
   "talks": [
     {
@@ -660,25 +660,30 @@
     },
     {
       "date": "2026-12-16",
-      "presenter": "Postdoc candidates",
+      "presenter": "Mansur Shakipov (Houston); Gonzalo Benavides (Maryland); Tim van Beeck (Göttingen)",
       "title": "Postdoc candidate presentations",
-      "abstract": "",
+      "abstract": "1:00 pm: Mansur Shakipov (Houston), “Surface fluids without the saddle-point structure”<br>1:45 pm: Gonzalo Benavides (Maryland), “A priori error analysis for the Shliomis ferrofluid model without magnetic regularization”<br>2:30 pm: Tim van Beeck (Göttingen), “Acoustic wave propagation in nematic liquid crystals: modeling, analysis, and discretization”",
       "keywords": [],
       "links": [
         {
-          "label": "Speakers, titles, and times (postdoc interviews page)",
+          "label": "Abstracts (postdoc interviews page)",
           "url": "https://methods-group.github.io/public/postdoc-interviews-2026/",
           "kind": "announcement"
         },
         {
           "label": "Announcement",
+          "url": "https://methods-group-hq.slack.com/archives/C083Q60ESNS/p1797267485555809",
+          "kind": "announcement"
+        },
+        {
+          "label": "Earlier announcement (both interview days)",
           "url": "https://methods-group-hq.slack.com/archives/C083Q60ESNS/p1795883341420749",
           "kind": "announcement"
         }
       ],
       "status": "upcoming",
       "title_source": "channel",
-      "note": "Research presentations (1:00–3:15 pm ET) by candidates for the group’s postdoctoral position; see the postdoc interviews page for speakers and titles."
+      "note": "Research presentations by candidates for the group’s postdoctoral position. Candidates present on Zoom; the group attends in the seminar room."
     },
     {
       "date": "2027-04-08",
