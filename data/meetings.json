@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "semester": {
     "name": "Spring 2027",
     "when": "Thursdays, 1:00–3:00 pm ET",
@@ -9,11 +9,11 @@
   },
   "sync": {
     "channel": "C083Q60ESNS",
-    "channel_last_ts": "1797514200.611029",
+    "channel_last_ts": "1797626209.956539",
     "sheet_id": "1jcNUKmm2uvCUYQMNY8rUwx8yA91LiCYYOIfEvkDuJIQ",
     "sheet_tab": "Spring 2027",
     "precedence": "channel",
-    "last_run": "2026-12-17"
+    "last_run": "2026-12-18"
   },
   "talks": [
     {
@@ -684,6 +684,46 @@
       "status": "past",
       "title_source": "channel",
       "note": "Research presentations by candidates for the group’s postdoctoral position. Candidates present on Zoom; the group attends in the seminar room."
+    },
+    {
+      "date": "2027-02-11",
+      "presenter": "Haojun Qin",
+      "title": "",
+      "abstract": "",
+      "keywords": [
+        "Finite Elements",
+        "Optimization",
+        "Numerical Analysis",
+        "Proximal Galerkin"
+      ],
+      "links": [],
+      "status": "upcoming",
+      "note": "Title and abstract to be announced"
+    },
+    {
+      "date": "2027-02-25",
+      "presenter": "Ref Bari",
+      "title": "Sonar: Predicting Space-time Metrics using an Alternating LM Prox-Mask Algorithm",
+      "abstract": "We introduce an algorithm, the Alternating LM Prox-Mask Algorithm, which can solve the inverse problem of predicting the spacetime metric of an extreme-mass ratio inspiral from its gravitational wave, under the assumption that the metric is Stationary, Axi-symmetric, and Vacuum (SAV).",
+      "keywords": [
+        "Optimization"
+      ],
+      "links": [],
+      "status": "upcoming"
+    },
+    {
+      "date": "2027-03-04",
+      "presenter": "Noe Reyes Rivas",
+      "title": "",
+      "abstract": "",
+      "keywords": [
+        "Finite Elements",
+        "Proximal Galerkin",
+        "Numerical Analysis"
+      ],
+      "links": [],
+      "status": "upcoming",
+      "note": "Title and abstract to be announced"
     },
     {
       "date": "2027-04-08",
