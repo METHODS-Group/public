@@ -13,9 +13,10 @@ const SIGNUPS_PATH = path.join(ROOT, 'data', 'signups.json');
 // The live sign-up sheets. Each has its own schedule.json and signups.json in `dir`,
 // its page at `page` (relative to the site root), and the issue forms that book it.
 // A form shared by several sheets (cancel) goes to the sheet whose schedule has the slot.
+// The archived postdoc interview sheet (postdoc-interviews-2026/) is no longer listed;
+// scripts/test.js keeps it as the fixture for the interview forms and for routing.
 const SHEETS = [
   { id: 'apma2570b', dir: 'data', page: '', templates: ['claim', 'join', 'present', 'update', 'cancel'] },
-  { id: 'postdoc-interviews-2026', dir: 'postdoc-interviews-2026/data', page: 'postdoc-interviews-2026/', templates: ['interview', 'interview-update', 'cancel'] },
   { id: 'secret-santa-2026', dir: 'secret-santa-2026/data', page: 'secret-santa-2026/', templates: ['santa', 'santa-update', 'cancel'] },
 ];
 

@@ -461,9 +461,13 @@ function ivBody(slot, name, title, abstract) {
 function ivreq(template, body, login, extra) {
   return { template, fields: parseBody(body), login, number: n++, created_at: '2026-11-20T17:00:00Z', title: '', now: IV_BEFORE, ...extra };
 }
-// The live sheets (every slot reopened), loaded fresh from the repository for each test.
+// The archived interview sheet is no longer in SHEETS; it is kept here as a fixture so the
+// interview forms and routing between several sheets stay tested.
+const IV_SHEET = { id: 'postdoc-interviews-2026', dir: 'postdoc-interviews-2026/data', page: 'postdoc-interviews-2026/', templates: ['interview', 'interview-update', 'cancel'] };
+// The live sheets plus the interview fixture (every slot reopened), loaded fresh for each test.
 function liveSheets() {
-  const sheets = loadSheets(path.join(__dirname, '..'));
+  const live = loadSheets(path.join(__dirname, '..'));
+  const sheets = [live[0], { ...IV_SHEET, schedule: JSON.parse(fs.readFileSync(path.join(IV, 'schedule.json'), 'utf8')), changed: false }, ...live.slice(1)];
   for (const s of sheets) {
     s.signups = { claims: [] };
     s.schedule = reopened(s.schedule);
@@ -498,6 +502,7 @@ test('the interview sheet: 45-minute talks, two on Wed Dec 9 (1:15-2:45 pm ET) a
     });
   }
   assert.equal(interviews.max_per_person, 1);
+  assert.equal(liveInterviews.archived, true, 'the interview sheet is archived');
   // The recorded sign-ups all belong to slots on this sheet.
   const ivSignups = JSON.parse(fs.readFileSync(path.join(IV, 'signups.json'), 'utf8'));
   assert.ok(Array.isArray(ivSignups.claims));
@@ -564,7 +569,8 @@ test('interview forms are recognized by label or title; the slot can come from t
 
 test('routing: each form books its own sheet; a cancellation goes to the sheet that has the slot', () => {
   const sheets = liveSheets();
-  assert.deepEqual(sheets.map((s) => s.id), SHEETS.map((s) => s.id));
+  assert.deepEqual(SHEETS.map((s) => s.id), ['apma2570b', 'secret-santa-2026']);
+  assert.deepEqual(sheets.map((s) => s.id), ['apma2570b', 'postdoc-interviews-2026', 'secret-santa-2026']);
   const id = (t, slot) => (sheetFor(t, { slot }, '', sheets) || {}).id;
   assert.equal(id('interview', 'iv-dec09-1'), 'postdoc-interviews-2026');
   assert.equal(id('interview-update', 'iv-dec09-1'), 'postdoc-interviews-2026');
