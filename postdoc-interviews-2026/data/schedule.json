@@ -30,7 +30,7 @@
           "minutes": 45,
           "kind": "presentation",
           "capacity": 1,
-          "open": true,
+          "open": false,
           "closes_at": "2026-12-08T12:00:00-05:00",
           "closed_message": "Sign-ups for Wed Dec 9 closed at noon ET on Tue Dec 8; email Brendan if you need to change the schedule"
         },
@@ -43,7 +43,7 @@
           "minutes": 45,
           "kind": "presentation",
           "capacity": 1,
-          "open": true,
+          "open": false,
           "closes_at": "2026-12-08T12:00:00-05:00",
           "closed_message": "Sign-ups for Wed Dec 9 closed at noon ET on Tue Dec 8; email Brendan if you need to change the schedule"
         }
@@ -73,7 +73,7 @@
           "minutes": 45,
           "kind": "presentation",
           "capacity": 1,
-          "open": true,
+          "open": false,
           "closes_at": "2026-12-15T12:00:00-05:00",
           "closed_message": "Sign-ups for Wed Dec 16 closed at noon ET on Tue Dec 15; email Brendan if you need to change the schedule"
         },
@@ -86,7 +86,7 @@
           "minutes": 45,
           "kind": "presentation",
           "capacity": 1,
-          "open": true,
+          "open": false,
           "closes_at": "2026-12-15T12:00:00-05:00",
           "closed_message": "Sign-ups for Wed Dec 16 closed at noon ET on Tue Dec 15; email Brendan if you need to change the schedule"
         },
@@ -99,7 +99,7 @@
           "minutes": 45,
           "kind": "presentation",
           "capacity": 1,
-          "open": true,
+          "open": false,
           "closes_at": "2026-12-15T12:00:00-05:00",
           "closed_message": "Sign-ups for Wed Dec 16 closed at noon ET on Tue Dec 15; email Brendan if you need to change the schedule"
         }
