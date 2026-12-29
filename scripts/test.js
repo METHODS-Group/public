@@ -445,7 +445,10 @@ test('present: the template comes from the label or the "Present:"/"Update:" tit
 
 const { sheetFor, processIssues, loadSheets, SHEETS } = require('./process.js');
 const IV = path.join(__dirname, '..', 'postdoc-interviews-2026', 'data');
-const interviews = JSON.parse(fs.readFileSync(path.join(IV, 'schedule.json'), 'utf8'));
+// The live sheet is closed now that the interviews are over; the sign-up logic is tested
+// against a copy of it with every slot reopened.
+const liveInterviews = JSON.parse(fs.readFileSync(path.join(IV, 'schedule.json'), 'utf8'));
+const interviews = reopened(liveInterviews);
 const IV_BEFORE = '2026-11-20T12:00:00-05:00';
 function ivBody(slot, name, title, abstract) {
   return [
@@ -458,18 +461,22 @@ function ivBody(slot, name, title, abstract) {
 function ivreq(template, body, login, extra) {
   return { template, fields: parseBody(body), login, number: n++, created_at: '2026-11-20T17:00:00Z', title: '', now: IV_BEFORE, ...extra };
 }
-// Both live sheets, loaded fresh from the repository for each test.
+// The archived interview sheet is no longer in SHEETS; it is kept here as a fixture so the
+// interview forms and routing between several sheets stay tested.
+const IV_SHEET = { id: 'postdoc-interviews-2026', dir: 'postdoc-interviews-2026/data', page: 'postdoc-interviews-2026/', templates: ['interview', 'interview-update', 'cancel'] };
+// The live sheets plus the interview fixture (every slot reopened), loaded fresh for each test.
 function liveSheets() {
-  const sheets = loadSheets(path.join(__dirname, '..'));
+  const live = loadSheets(path.join(__dirname, '..'));
+  const sheets = [live[0], { ...IV_SHEET, schedule: JSON.parse(fs.readFileSync(path.join(IV, 'schedule.json'), 'utf8')), changed: false }, ...live.slice(1)];
   for (const s of sheets) {
     s.signups = { claims: [] };
-    if (s.id === 'apma2570b') s.schedule = reopened(s.schedule);
+    s.schedule = reopened(s.schedule);
   }
   return sheets;
 }
 const SITE = 'https://methods-group.github.io/public/';
 
-test('the interview sheet: 45-minute talks, two on Wed Dec 9 (1:15-2:45 pm ET) and three on Wed Dec 16 (1:00-3:15 pm ET); 30-minute interviews the next morning, 10-12 ET', () => {
+test('the interview sheet: 45-minute talks, two on Wed Dec 9 (1:15-2:45 pm ET) and three on Wed Dec 16 (1:00-3:15 pm ET); 30-minute interviews the next morning, 10-12 ET; all closed now', () => {
   assert.deepEqual(interviews.days.map((d) => [d.date, d.interview.date, d.slots.map((s) => s.id)]), [
     ['2026-12-09', '2026-12-10', ['iv-dec09-1', 'iv-dec09-2']],
     ['2026-12-16', '2026-12-17', ['iv-dec16-1', 'iv-dec16-2', 'iv-dec16-3']],
@@ -479,7 +486,7 @@ test('the interview sheet: 45-minute talks, two on Wed Dec 9 (1:15-2:45 pm ET) a
     ['2026-12-09T13:15:00-05:00', '2026-12-09T14:45:00-05:00'],
     ['2026-12-16T13:00:00-05:00', '2026-12-16T15:15:00-05:00'],
   ]);
-  for (const d of interviews.days) {
+  for (const d of liveInterviews.days) {
     assert.equal(new Date(d.date + 'T12:00:00Z').getUTCDay(), 3, `${d.date} is a Wednesday`);
     assert.equal(new Date(d.interview.date + 'T12:00:00Z').getUTCDay(), 4, `${d.interview.date} is a Thursday`);
     // Individual interviews: 30 minutes each, between 10 am and noon ET the next morning.
@@ -487,7 +494,7 @@ test('the interview sheet: 45-minute talks, two on Wed Dec 9 (1:15-2:45 pm ET) a
       [`${d.interview.date}T10:00:00-05:00`, `${d.interview.date}T12:00:00-05:00`, 30]);
     assert.equal(d.audience, 'METHODS Group members; open to the public');
     d.slots.forEach((s, i) => {
-      assert.deepEqual([s.kind, s.capacity, s.open, s.minutes], ['presentation', 1, true, 45]);
+      assert.deepEqual([s.kind, s.capacity, s.open, s.minutes], ['presentation', 1, false, 45]);
       assert.equal((Date.parse(s.end) - Date.parse(s.start)) / 60000, 45);
       if (i) assert.equal(s.start, d.slots[i - 1].end, 'slots are back to back');
       // Sign-ups close at noon ET the day before.
@@ -495,6 +502,7 @@ test('the interview sheet: 45-minute talks, two on Wed Dec 9 (1:15-2:45 pm ET) a
     });
   }
   assert.equal(interviews.max_per_person, 1);
+  assert.equal(liveInterviews.archived, true, 'the interview sheet is archived');
   // The recorded sign-ups all belong to slots on this sheet.
   const ivSignups = JSON.parse(fs.readFileSync(path.join(IV, 'signups.json'), 'utf8'));
   assert.ok(Array.isArray(ivSignups.claims));
@@ -561,7 +569,8 @@ test('interview forms are recognized by label or title; the slot can come from t
 
 test('routing: each form books its own sheet; a cancellation goes to the sheet that has the slot', () => {
   const sheets = liveSheets();
-  assert.deepEqual(sheets.map((s) => s.id), SHEETS.map((s) => s.id));
+  assert.deepEqual(SHEETS.map((s) => s.id), ['apma2570b', 'secret-santa-2026']);
+  assert.deepEqual(sheets.map((s) => s.id), ['apma2570b', 'postdoc-interviews-2026', 'secret-santa-2026']);
   const id = (t, slot) => (sheetFor(t, { slot }, '', sheets) || {}).id;
   assert.equal(id('interview', 'iv-dec09-1'), 'postdoc-interviews-2026');
   assert.equal(id('interview-update', 'iv-dec09-1'), 'postdoc-interviews-2026');
@@ -617,7 +626,10 @@ test('processIssues: a burst is handled oldest first across both sheets; closed,
 // ---- Secret Santa sheet (secret-santa-2026/data/) and the draw (assets/santa-core.js) ----
 
 const SANTA = path.join(__dirname, '..', 'secret-santa-2026', 'data');
-const santa = JSON.parse(fs.readFileSync(path.join(SANTA, 'schedule.json'), 'utf8'));
+// The live sheet is closed now that the exchange is over; the sign-up logic is tested
+// against a copy of it with the slot reopened.
+const liveSanta = JSON.parse(fs.readFileSync(path.join(SANTA, 'schedule.json'), 'utf8'));
+const santa = reopened(liveSanta);
 const SANTA_OPEN = '2026-12-08T12:00:00-05:00';
 const SANTA_DEADLINE = '2026-12-12T00:00:00-05:00';
 function santaBody(name, hints, slot) {
@@ -627,11 +639,11 @@ function sreq(template, body, login, extra) {
   return { template, fields: parseBody(body), login, number: n++, created_at: '2026-12-08T17:00:00Z', title: '', now: SANTA_OPEN, ...extra };
 }
 
-test('the Secret Santa sheet: one open slot until the end of Fri Dec 11 ET, draw on Sat Dec 12, exchange Fri Dec 18, 5-7 pm, $20', () => {
-  const slots = santa.days.flatMap((d) => d.slots);
+test('the Secret Santa sheet: one slot (closed now) until the end of Fri Dec 11 ET, draw on Sat Dec 12, exchange Fri Dec 18, 5-7 pm, $20', () => {
+  const slots = liveSanta.days.flatMap((d) => d.slots);
   assert.equal(slots.length, 1);
   const s = slots[0];
-  assert.deepEqual([s.id, s.label, s.kind, s.capacity, s.open, s.lock_after_close], ['santa-2026', 'Secret Santa 2026', 'santa', null, true, true]);
+  assert.deepEqual([s.id, s.label, s.kind, s.capacity, s.open, s.lock_after_close], ['santa-2026', 'Secret Santa 2026', 'santa', null, false, true]);
   // Midnight at the start of Saturday, so anything sent on Friday ET counts.
   assert.equal(Date.parse(s.closes_at), Date.parse('2026-12-11T23:59:00-05:00') + 60 * 1000);
   assert.equal(new Date('2026-12-11T12:00:00Z').getUTCDay(), 5, 'Dec 11 is a Friday');

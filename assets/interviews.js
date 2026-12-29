@@ -115,7 +115,10 @@
     var t = Date.parse(slot.closes_at);
     return isNaN(t) ? null : t;
   }
-  function isClosed(slot, now) { var t = closesAt(slot); return t != null && now >= t; }
+  // A schedule with `"archived": true` is a read-only record: every slot shows as closed
+  // and no Sign up, Edit, or Cancel links are drawn.
+  var ARCHIVED = false;
+  function isClosed(slot, now) { var t = closesAt(slot); return ARCHIVED || (t != null && now >= t); }
   // Open for sign-up: open, not past its deadline, and with room left.
   function available(slot, claims, now) {
     var cap = slot.capacity == null ? 1 : slot.capacity;
@@ -142,10 +145,12 @@
         art.append(who);
         art.append(el('h3', 'title math', c.title || 'Title to be announced'));
         if (c.description) art.append(el('p', 'desc math', c.description));
-        var acts = el('div', 'acts');
-        acts.append(link('link', 'Edit my sign-up', issueUrl('interview-update', slot, c)),
-          link('link', 'Cancel my sign-up', issueUrl('cancel', slot)));
-        art.append(acts);
+        if (!ARCHIVED) {
+          var acts = el('div', 'acts');
+          acts.append(link('link', 'Edit my sign-up', issueUrl('interview-update', slot, c)),
+            link('link', 'Cancel my sign-up', issueUrl('cancel', slot)));
+          art.append(acts);
+        }
       });
     } else if (!closed) {
       art.append(el('p', 'free', 'Available. First come, first served.'));
@@ -177,6 +182,7 @@
   var WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 
   function render(schedule, signups) {
+    ARCHIVED = !!schedule.archived;
     var now = Date.now();
     var byslot = {};
     (signups.claims || []).forEach(function (c) { (byslot[c.slot] = byslot[c.slot] || []).push(c); });
@@ -235,6 +241,7 @@
     return Promise.all([fetchJson('data/schedule.json'), fetchJson('data/signups.json')])
       .then(function (res) {
         render(res[0], res[1]);
+        if (ARCHIVED) { setStatus('live', 'Archived · sign-ups closed'); return; }
         setStatus('live', 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' · refresh to see new sign-ups');
       })
       .catch(function (err) {
